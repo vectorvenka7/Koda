@@ -2667,12 +2667,7 @@ internal fun PlayerGestureSurface(
                                     mode = 2
                                     val zoomState = videoZoom
                                     if (zoomState != null) {
-                                        zoomState.size = size
-                                        zoomState.transform(
-                                            centroid = event.calculateCentroid(useCurrent = true),
-                                            pan = event.calculatePan(),
-                                            zoom = event.calculateZoom()
-                                        )
+                                        zoomState.transform(zoom = event.calculateZoom())
                                     } else {
                                         accumulatedZoom *= event.calculateZoom()
                                         if (accumulatedZoom > PINCH_ZOOM_IN_THRESHOLD) {
