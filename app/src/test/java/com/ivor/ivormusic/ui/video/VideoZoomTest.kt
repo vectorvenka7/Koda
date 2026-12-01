@@ -11,10 +11,10 @@ class VideoZoomTest {
     fun sliderClampsToTenAndFiveHundredPercent() {
         val zoom = VideoZoomState()
 
-        zoom.setScale(0.01f)
+        zoom.updateScale(0.01f)
         assertEquals(10, zoom.percent)
 
-        zoom.setScale(8f)
+        zoom.updateScale(8f)
         assertEquals(500, zoom.percent)
     }
 
@@ -23,7 +23,7 @@ class VideoZoomTest {
         val zoom = VideoZoomState()
         zoom.size = IntSize(1000, 600)
 
-        zoom.setScale(0.1f)
+        zoom.updateScale(0.1f)
 
         assertEquals(10, zoom.percent)
         assertEquals(Offset.Zero, zoom.offset)
@@ -34,7 +34,7 @@ class VideoZoomTest {
     fun zoomAboveOneHundredPercentKeepsPanInsideFrameBounds() {
         val zoom = VideoZoomState()
         zoom.size = IntSize(1000, 600)
-        zoom.setScale(5f)
+        zoom.updateScale(5f)
         zoom.transform(
             centroid = Offset(500f, 300f),
             pan = Offset(900f, -900f),
@@ -49,7 +49,7 @@ class VideoZoomTest {
     @Test
     fun resetReturnsToOneHundredPercent() {
         val zoom = VideoZoomState()
-        zoom.setScale(0.25f)
+        zoom.updateScale(0.25f)
 
         zoom.reset()
 
