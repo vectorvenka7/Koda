@@ -43,7 +43,7 @@ class VideoZoomState(
     }
 
     /** Set an exact zoom level from the custom zoom slider. */
-    fun setScale(value: Float) {
+    fun updateScale(value: Float) {
         val newScale = value.coerceIn(minScale, maxScale)
         scale = newScale
         if (newScale <= 1.001f || size.width == 0 || size.height == 0) {
