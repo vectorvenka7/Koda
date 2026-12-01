@@ -666,7 +666,7 @@ fun FullscreenPlayerContent(
         label = "videoEndPadding"
     )
 
-    // Free pinch zoom, 100%-500%. Starts over for every video.
+    // Centre-anchored pinch zoom, 10%-500%. Starts over for every video.
     val videoZoom = rememberVideoZoomState()
     LaunchedEffect(videoId) { videoZoom.reset() }
 
@@ -2797,7 +2797,6 @@ internal fun PlayerGestureSurface(
 
                 ZoomModePill(mode = zoomPillMode)
 
-                if (videoZoom != null) VideoZoomPill(videoZoom)
             }
 
             SeekFeedbackBadge(
@@ -3187,92 +3186,6 @@ private fun SpeedBoostBadge(
  *
  * Null [mode] hides it; true is "Zoomed to fill", false is "Original".
  */
-/** Compact custom zoom control, with an exact 10%-500% slider. */
-@Composable
-private fun VideoZoomPill(
-    zoom: VideoZoomState,
-    modifier: Modifier = Modifier
-) {
-    var expanded by remember { mutableStateOf(false) }
-
-    Surface(
-        color = MaterialTheme.colorScheme.secondaryContainer,
-        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-        shape = RoundedCornerShape(20.dp),
-        modifier = modifier
-    ) {
-        Column(
-            modifier = Modifier
-                .widthIn(min = 104.dp, max = 260.dp)
-                .padding(horizontal = 12.dp, vertical = 8.dp)
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    modifier = Modifier
-                        .weight(1f)
-                        .clip(CircleShape)
-                        .clickable { expanded = !expanded }
-                        .padding(vertical = 2.dp)
-                ) {
-                    Icon(
-                        Icons.Rounded.ZoomIn,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Text(
-                        text = "${zoom.percent}%",
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Text(
-                        text = if (expanded) "▲" else "▼",
-                        style = MaterialTheme.typography.labelSmall
-                    )
-                }
-                Text(
-                    text = "Reset",
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier
-                        .clip(CircleShape)
-                        .clickable { zoom.reset() }
-                        .padding(horizontal = 6.dp, vertical = 4.dp)
-                )
-            }
-
-            AnimatedVisibility(
-                visible = expanded,
-                enter = fadeIn() + scaleIn(initialScale = 0.96f),
-                exit = fadeOut(tween(durationMillis = 140))
-            ) {
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Slider(
-                        value = zoom.scale,
-                        onValueChange = zoom::updateScale,
-                        valueRange = 0.1f..5f,
-                        steps = 48,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Text("10%", style = MaterialTheme.typography.labelSmall)
-                        Text("100%", style = MaterialTheme.typography.labelSmall)
-                        Text("500%", style = MaterialTheme.typography.labelSmall)
-                    }
-                }
-            }
-        }
-    }
-}
-
 @Composable
 private fun ZoomModePill(
     mode: Boolean?,
