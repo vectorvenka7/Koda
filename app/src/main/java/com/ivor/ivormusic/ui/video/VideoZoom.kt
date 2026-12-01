@@ -9,14 +9,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.unit.IntSize
 
 /**
- * Free zoom for the fullscreen video: 0.1x (10%) to 5.0x (500%).
+ * Centre-anchored zoom for the fullscreen video: 0.1x (10%) to 5.0x (500%).
  *
- * Applied on top of the resize mode the PlayerView already uses (fit or
- * zoom-to-fill), as a transform on the view, so it never touches
- * keepKnownAspectRatio or the effect graph.
+ * The video stays centred at every zoom level. Applied as a transform on the
+ * PlayerView, without changing its aspect-ratio or effect configuration.
  */
 class VideoZoomState(
     private val minScale: Float = 0.1f,
@@ -27,13 +25,6 @@ class VideoZoomState(
     var offset by mutableStateOf(Offset.Zero)
         private set
 
-    /** Size of the gesture surface. A change (rotation, chat docking) drops the zoom. */
-    var size: IntSize = IntSize.Zero
-        set(value) {
-            if (field != value && field != IntSize.Zero) reset()
-            field = value
-        }
-
     val isZoomed: Boolean get() = scale < 0.999f || scale > 1.001f
     val percent: Int get() = Math.round(scale * 100f)
 
@@ -42,38 +33,10 @@ class VideoZoomState(
         offset = Offset.Zero
     }
 
-    /** Set an exact zoom level from the custom zoom slider. */
-    fun updateScale(value: Float) {
-        val newScale = value.coerceIn(minScale, maxScale)
-        scale = newScale
-        if (newScale <= 1.001f || size.width == 0 || size.height == 0) {
-            offset = Offset.Zero
-        } else {
-            val maxX = size.width * (newScale - 1f) / 2f
-            val maxY = size.height * (newScale - 1f) / 2f
-            offset = Offset(offset.x.coerceIn(-maxX, maxX), offset.y.coerceIn(-maxY, maxY))
-        }
-    }
-
-    fun transform(centroid: Offset, pan: Offset, zoom: Float) {
-        if (size.width == 0 || size.height == 0) return
-        val oldScale = scale
-        val newScale = (oldScale * zoom).coerceIn(minScale, maxScale)
-        val center = Offset(size.width / 2f, size.height / 2f)
-
-        // Keep the point under the fingers fixed while the scale changes.
-        val anchored = offset + (centroid - center - offset) * (1f - newScale / oldScale)
-        val moved = anchored + pan
-
-        scale = newScale
-        offset = if (newScale <= 1.001f) {
-            // Below 100% the frame is smaller than its viewport; keep it centred.
-            Offset.Zero
-        } else {
-            val maxX = size.width * (newScale - 1f) / 2f
-            val maxY = size.height * (newScale - 1f) / 2f
-            Offset(moved.x.coerceIn(-maxX, maxX), moved.y.coerceIn(-maxY, maxY))
-        }
+    /** Apply a pinch scale around the video centre, without finger-following pan. */
+    fun transform(zoom: Float) {
+        scale = (scale * zoom).coerceIn(minScale, maxScale)
+        offset = Offset.Zero
     }
 }
 
