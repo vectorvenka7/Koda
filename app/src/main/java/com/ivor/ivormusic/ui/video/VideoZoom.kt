@@ -12,14 +12,14 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.IntSize
 
 /**
- * Free pinch zoom for the fullscreen video: 1.0x (100%) to 5.0x (500%).
+ * Free zoom for the fullscreen video: 0.1x (10%) to 5.0x (500%).
  *
  * Applied on top of the resize mode the PlayerView already uses (fit or
  * zoom-to-fill), as a transform on the view, so it never touches
  * keepKnownAspectRatio or the effect graph.
  */
 class VideoZoomState(
-    private val minScale: Float = 1f,
+    private val minScale: Float = 0.1f,
     private val maxScale: Float = 5f,
 ) {
     var scale by mutableFloatStateOf(1f)
@@ -34,12 +34,25 @@ class VideoZoomState(
             field = value
         }
 
-    val isZoomed: Boolean get() = scale > 1.001f
+    val isZoomed: Boolean get() = scale < 0.999f || scale > 1.001f
     val percent: Int get() = Math.round(scale * 100f)
 
     fun reset() {
         scale = 1f
         offset = Offset.Zero
+    }
+
+    /** Set an exact zoom level from the custom zoom slider. */
+    fun setScale(value: Float) {
+        val newScale = value.coerceIn(minScale, maxScale)
+        scale = newScale
+        if (newScale <= 1.001f || size.width == 0 || size.height == 0) {
+            offset = Offset.Zero
+        } else {
+            val maxX = size.width * (newScale - 1f) / 2f
+            val maxY = size.height * (newScale - 1f) / 2f
+            offset = Offset(offset.x.coerceIn(-maxX, maxX), offset.y.coerceIn(-maxY, maxY))
+        }
     }
 
     fun transform(centroid: Offset, pan: Offset, zoom: Float) {
@@ -52,13 +65,13 @@ class VideoZoomState(
         val anchored = offset + (centroid - center - offset) * (1f - newScale / oldScale)
         val moved = anchored + pan
 
-        // newScale >= 1, so both limits are >= 0 and coerceIn never sees an empty range.
-        val maxX = size.width * (newScale - 1f) / 2f
-        val maxY = size.height * (newScale - 1f) / 2f
         scale = newScale
         offset = if (newScale <= 1.001f) {
+            // Below 100% the frame is smaller than its viewport; keep it centred.
             Offset.Zero
         } else {
+            val maxX = size.width * (newScale - 1f) / 2f
+            val maxY = size.height * (newScale - 1f) / 2f
             Offset(moved.x.coerceIn(-maxX, maxX), moved.y.coerceIn(-maxY, maxY))
         }
     }
