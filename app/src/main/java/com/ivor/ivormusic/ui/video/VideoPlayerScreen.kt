@@ -3254,7 +3254,7 @@ private fun VideoZoomPill(
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Slider(
                         value = zoom.scale,
-                        onValueChange = zoom::setScale,
+                        onValueChange = zoom::updateScale,
                         valueRange = 0.1f..5f,
                         steps = 48,
                         modifier = Modifier.fillMaxWidth()
