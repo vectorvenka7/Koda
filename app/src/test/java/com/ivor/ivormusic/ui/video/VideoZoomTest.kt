@@ -34,7 +34,7 @@ class VideoZoomTest {
     fun zoomAboveOneHundredPercentKeepsPanInsideFrameBounds() {
         val zoom = VideoZoomState()
         zoom.size = IntSize(1000, 600)
-        zoom.setScale(2f)
+        zoom.setScale(5f)
         zoom.transform(
             centroid = Offset(500f, 300f),
             pan = Offset(900f, -900f),
