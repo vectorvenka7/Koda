@@ -625,6 +625,8 @@
     <string name="sp_prefer_hdr">Prefer HDR video</string>
     <string name="sp_prefer_hdr_sub">Use HDR only when the display and decoder support it</string>
     <string name="vpc_smooth_motion">Smooth motion</string>
+    <string name="vpc_smooth_motion_enable_hint">Smooth Motion is available on supported devices. Enable it in Settings → Video Player to unlock the player switch.</string>
+    <string name="vpc_quality_availability_hint">Only resolutions available for this video and supported by your device are listed here.</string>
     <string name="vpc_smooth_motion_off">Off. Turn on to smooth out 24 and 30 fps video</string>
     <string name="vpc_smooth_motion_restart">Turns on after you close the player and open a video again</string>
     <string name="vpc_smooth_motion_measuring">Checking this video\'s frame rate</string>
@@ -2461,7 +2463,7 @@
     <!-- Shaders in the player's settings panel -->
     <string name="vpc_shaders">Shaders</string>
     <string name="vpc_shaders_adjusted">Adjusted</string>
-    <string name="vpc_shaders_restart">Close the player and open a video again to use shaders</string>
+    <string name="vpc_shaders_restart">Enable Video shaders in Settings, then reopen the video to use presets and picture controls.</string>
     <string name="vpc_shader_deck_presets">Presets</string>
     <string name="vpc_shader_deck_picture">Picture</string>
 
