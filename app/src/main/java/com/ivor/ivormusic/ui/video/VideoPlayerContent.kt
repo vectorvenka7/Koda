@@ -1858,7 +1858,6 @@ private fun PlayerSettingsSections(
     onCaptionTextColorChanged: (CaptionTextColor) -> Unit,
     onCaptionBackgroundChanged: (CaptionBackground) -> Unit
 ) {
-    val showVideoShaders = videoShaders.masterEnabled
     val haptics = com.ivor.ivormusic.util.rememberKodaHaptics()
     val optionColors = ToggleButtonDefaults.colors(
         containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
@@ -1871,7 +1870,6 @@ private fun PlayerSettingsSections(
     // tab away under an open panel.
     val shownDeck = when {
         deck == SettingsPicker.AUDIO && audioTracks.isEmpty() -> SettingsPicker.QUALITY
-        deck == SettingsPicker.SHADERS && !showVideoShaders -> SettingsPicker.QUALITY
         else -> deck
     }
 
@@ -1946,25 +1944,23 @@ private fun PlayerSettingsSections(
                             captions.selectedLabel() ?: stringResource(R.string.vpc_off)
                         )
                     )
-                    if (showVideoShaders) {
-                        add(
-                            Triple(
-                                SettingsPicker.SHADERS,
-                                stringResource(R.string.vpc_shaders),
-                                // Sliders moved under no preset still change
-                                // the picture, so "Original" would be untrue.
-                                stringResource(
-                                    when {
-                                        !videoShadersInstalled || !videoShaders.isEffectActive ->
-                                            R.string.vsp_preset_none
-                                        videoShaders.activePreset == VideoShaderPreset.NONE ->
-                                            R.string.vpc_shaders_adjusted
-                                        else -> videoShaders.activePreset.titleRes
-                                    }
-                                )
+                    add(
+                        Triple(
+                            SettingsPicker.SHADERS,
+                            stringResource(R.string.vpc_shaders),
+                            // Keep the tab visible even before the effect stage is enabled;
+                            // the deck explains how to activate it and reopen the video.
+                            stringResource(
+                                when {
+                                    !videoShadersInstalled || !videoShaders.isEffectActive ->
+                                        R.string.vsp_preset_none
+                                    videoShaders.activePreset == VideoShaderPreset.NONE ->
+                                        R.string.vpc_shaders_adjusted
+                                    else -> videoShaders.activePreset.titleRes
+                                }
                             )
                         )
-                    }
+                    )
                 }
                 Row(
                     modifier = Modifier
@@ -2051,6 +2047,12 @@ private fun PlayerSettingsSections(
                                     .padding(vertical = 16.dp)
                             )
                             else -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text(
+                                    text = stringResource(R.string.vpc_quality_availability_hint),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.padding(horizontal = 4.dp)
+                                )
                                 if (showDynamicRangePicker) {
                                     Row(
                                         modifier = Modifier.fillMaxWidth(),
@@ -2280,6 +2282,15 @@ private fun PlayerSettingsSections(
             }
         }
         SettingsGrid(switches)
+
+        if (!showSmoothMotion) {
+            Text(
+                text = stringResource(R.string.vpc_smooth_motion_enable_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 8.dp)
+            )
+        }
 
         // The one switch whose effect depends on the video, so it keeps the
         // line that answers "is it doing anything right now?".
